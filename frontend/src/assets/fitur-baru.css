@@ -1,0 +1,152 @@
+.info-auth-banner {
+  margin: 12px 0 18px;
+  padding: 12px 16px;
+  background: var(--aksen-muda);
+  border: 1px solid #b8d3f2;
+  border-radius: var(--radius);
+}
+
+.auth-container {
+  max-width: 560px;
+}
+
+.auth-form {
+  margin-top: 16px;
+}
+
+.auth-switch {
+  margin-top: 16px;
+  color: var(--lembut);
+}
+
+.nav-auth-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.tombol-keluar {
+  padding: 6px 12px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--aksen);
+  background: #fff;
+  border: 1px solid var(--aksen);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.tombol-keluar:hover {
+  background: var(--aksen-muda);
+}
+
+.daftar-rencana-saya {
+  list-style: none;
+  display: grid;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.kartu-rencana-saya {
+  padding: 18px;
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.kartu-rencana-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.aksi-kartu {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.tombol-bahaya {
+  background: #b91c1c;
+  border-color: #b91c1c;
+}
+
+.tombol-bahaya:hover {
+  background: #991b1b;
+}
+
+.hasil-ai {
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid var(--garis);
+}
+
+.ai-ringkasan {
+  padding: 14px 16px;
+  background: var(--aksen-muda);
+  border-radius: var(--radius);
+  margin-bottom: 18px;
+}
+
+.ai-grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 14px;
+  margin: 12px 0 20px;
+}
+
+.ai-kartu {
+  padding: 14px;
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  background: #fafafa;
+}
+
+.ai-itinerary {
+  display: grid;
+  gap: 12px;
+  margin: 12px 0 20px;
+}
+
+.ai-hari {
+  padding: 14px 16px;
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+}
+
+.ai-hari ul,
+.ai-tips {
+  margin: 8px 0 0 18px;
+}
+
+.rencana-lencana {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--aksen);
+  background: var(--aksen-muda);
+  padding: 2px 8px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.rencana-header-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.panel-buat-rencana {
+  margin: 18px 0 24px;
+  padding: 18px;
+  border: 1px solid var(--garis);
+  border-radius: var(--radius);
+  background: #fafafa;
+}
+

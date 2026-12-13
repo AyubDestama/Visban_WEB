@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext.jsx'
 
 const logo = import.meta.env.BASE_URL + 'img/Ayam_Icikiwir.jpeg'
 
@@ -7,8 +8,8 @@ export default function AppHeader() {
   const menu = useRef(null)
   const [terbuka, setTerbuka] = useState(false)
   const { pathname } = useLocation()
+  const { user, sudahMasuk, keluar } = useAuth()
 
-  // tutup dropdown "Destinasi" dan menu burger setiap pindah halaman
   useEffect(() => {
     if (menu.current) menu.current.open = false
     setTerbuka(false)
@@ -36,9 +37,18 @@ export default function AppHeader() {
               </ul>
             </details>
           </li>
-          <li><a href="#" onClick={(e) => e.preventDefault()}>Pengalaman</a></li>
-          <li><NavLink to="/rencanakan">Rencanakan Perjalanan Anda</NavLink></li>
+          <li><NavLink to="/rencanakan">Rencanakan</NavLink></li>
+          <li><NavLink to="/asisten-ai">Asisten AI</NavLink></li>
+          <li><NavLink to="/rencana-saya">Rencana Saya</NavLink></li>
           <li><NavLink to="/informasi">Informasi</NavLink></li>
+          {sudahMasuk ? (
+            <li className="nav-auth-group">
+              <span className="catatan-kecil">{user.nama}</span>
+              <button type="button" className="tombol-keluar" onClick={keluar}>Keluar</button>
+            </li>
+          ) : (
+            <li><NavLink to="/masuk">Masuk</NavLink></li>
+          )}
         </ul>
       </nav>
     </header>

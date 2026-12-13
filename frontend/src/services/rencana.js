@@ -1,18 +1,30 @@
-// Mock API: JSONPlaceholder menerima POST dan membalas dengan data + id baru.
-// Data tidak benar-benar disimpan (hanya simulasi).
-const URL_RENCANA = 'https://jsonplaceholder.typicode.com/posts'
+import { apiRequest } from '../api.js'
 
-export async function kirimRencana(rencana) {
-  let res
-  try {
-    res = await fetch(URL_RENCANA, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json; charset=UTF-8' },
-      body: JSON.stringify(rencana),
-    })
-  } catch {
-    throw new Error('Rencana gagal dikirim karena tidak ada koneksi internet. Coba lagi.')
-  }
-  if (!res.ok) throw new Error(`Server menolak permintaan (kode ${res.status}). Coba lagi beberapa saat lagi.`)
-  return res.json()
+export function kirimRencana(rencana, token) {
+  return apiRequest('/rencana', {
+    method: 'POST',
+    body: rencana,
+    token,
+  })
+}
+
+export function ambilDaftarRencana(token, { jenis, page = 1, limit = 20 } = {}) {
+  const params = new URLSearchParams({ page: String(page), limit: String(limit) })
+  if (jenis) params.set('jenis', jenis)
+  return apiRequest(`/rencana?${params.toString()}`, { token })
+}
+
+export function perbaruiRencana(id, payload, token) {
+  return apiRequest(`/rencana/${id}`, {
+    method: 'PATCH',
+    body: payload,
+    token,
+  })
+}
+
+export function hapusRencana(id, token) {
+  return apiRequest(`/rencana/${id}`, {
+    method: 'DELETE',
+    token,
+  })
 }
