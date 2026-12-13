@@ -1,4 +1,6 @@
-import { cloneElement, useRef, useState } from 'react'
+import { cloneElement, useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext.jsx'
 import { kirimRencana } from '../../services/rencana.js'
 import { validasiRencana, batasTanggal, BATAS_CATATAN } from '../../utils/validasiRencana.js'
 
@@ -23,10 +25,10 @@ const TEKS = {
 const KOSONG = { nama: '', email: '', noHp: '', tanggal: '', jumlah: '', catatan: '', setuju: false }
 const URUTAN = ['nama', 'email', 'noHp', 'tanggal', 'jumlah', 'catatan', 'setuju']
 
-// Form rencana kunjungan dengan validasi client-side dan pengiriman ke Mock API.
-// jenis = 'gunung' atau 'pantai', destinasi = data tempat yang sedang dibuka.
-export default function FormRencanaKunjungan({ jenis, destinasi }) {
+// Form rencana kunjungan dengan validasi client-side dan pengiriman ke Backend Prisma API.
+export default function FormRencanaKunjungan({ jenis, destinasi, onBerhasil }) {
   const t = TEKS[jenis]
+  const { user, token, sudahMasuk } = useAuth()
   const [nilai, setNilai] = useState(KOSONG)
   const [disentuh, setDisentuh] = useState({})
   const [status, setStatus] = useState('isi') // isi | mengirim | berhasil
@@ -34,6 +36,16 @@ export default function FormRencanaKunjungan({ jenis, destinasi }) {
   const [hasil, setHasil] = useState(null)
   const refForm = useRef(null)
   const { min, max } = batasTanggal()
+
+  useEffect(() => {
+    if (user) {
+      setNilai((v) => ({
+        ...v,
+        nama: v.nama || user.nama || '',
+        email: v.email || user.email || '',
+      }))
+    }
+  }, [user])
 
   const galat = validasiRencana(nilai)
   const tampilGalat = (f) => (disentuh[f] ? galat[f] : undefined)
@@ -49,11 +61,15 @@ export default function FormRencanaKunjungan({ jenis, destinasi }) {
 
   async function kirim(e) {
     e.preventDefault()
+    if (!sudahMasuk) {
+      setGalatKirim('Silakan masuk terlebih dahulu agar rencana kunjungan dapat disimpan ke akun Anda.')
+      return
+    }
+
     setDisentuh(Object.fromEntries(URUTAN.map((f) => [f, true])))
 
     const salah = URUTAN.filter((f) => galat[f])
     if (salah.length > 0) {
-      // Pindahkan fokus ke isian pertama yang masih salah
       refForm.current.elements[salah[0]].focus()
       return
     }
@@ -61,15 +77,23 @@ export default function FormRencanaKunjungan({ jenis, destinasi }) {
     setStatus('mengirim')
     setGalatKirim('')
     try {
-      const balasan = await kirimRencana({
-        jenis,
-        destinasiId: destinasi.id,
-        destinasi: destinasi.nama,
-        ...nilai,
-        jumlah: Number(nilai.jumlah),
-      })
+      const balasan = await kirimRencana(
+        {
+          jenis,
+          destinasiId: destinasi.id,
+          destinasi: destinasi.nama,
+          nama: nilai.nama,
+          email: nilai.email,
+          noHp: nilai.noHp,
+          tanggal: nilai.tanggal,
+          jumlah: Number(nilai.jumlah),
+          catatan: nilai.catatan,
+        },
+        token,
+      )
       setHasil(balasan)
       setStatus('berhasil')
+      onBerhasil?.(balasan)
     } catch (err) {
       setGalatKirim(err.message)
       setStatus('isi')
@@ -77,7 +101,11 @@ export default function FormRencanaKunjungan({ jenis, destinasi }) {
   }
 
   function ulang() {
-    setNilai(KOSONG)
+    setNilai({
+      ...KOSONG,
+      nama: user?.nama || '',
+      email: user?.email || '',
+    })
     setDisentuh({})
     setHasil(null)
     setStatus('isi')
@@ -88,12 +116,21 @@ export default function FormRencanaKunjungan({ jenis, destinasi }) {
       <section className="form-rencana" aria-labelledby="judul-rencana">
         <h3 id="judul-rencana" className="judul-polos">{t.judul}</h3>
         <div className="pesan-berhasil" role="status">
-          <p className="pesan-berhasil-judul">{t.judul} terkirim (nomor #{hasil.id}).</p>
+          <p className="pesan-berhasil-judul">{t.judul} tersimpan (nomor #{hasil.id}).</p>
           <p>
             {hasil.nama}, {hasil.jumlah} orang ke {hasil.destinasi} pada{' '}
-            {new Date(`${hasil.tanggal}T00:00:00`).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}.
+            {new Date(`${hasil.tanggal}T00:00:00`).toLocaleDateString('id-ID', {
+              weekday: 'long',
+              day: 'numeric',
+              month: 'long',
+              year: 'numeric',
+            })}
+            .
           </p>
-          <p className="catatan-kecil">Data dikirim ke JSONPlaceholder (Mock API), jadi hanya simulasi dan tidak benar-benar disimpan.</p>
+          <p className="catatan-kecil">
+            Data tersimpan di database PostgreSQL. Anda dapat mengubah atau menghapusnya di halaman{' '}
+            <Link to="/rencana-saya">Rencana Saya</Link>.
+          </p>
           <button type="button" className="tombol tombol-garis" onClick={ulang}>Buat rencana lain</button>
         </div>
       </section>
@@ -109,6 +146,15 @@ export default function FormRencanaKunjungan({ jenis, destinasi }) {
       <p className="form-pengantar">
         Isi data berikut untuk mencatat rencana {t.kegiatan} {destinasi.nama}. Kolom bertanda * wajib diisi.
       </p>
+
+      {!sudahMasuk && (
+        <div className="info-auth-banner" role="note">
+          <p>
+            Untuk menyimpan rencana ke database, silakan <Link to="/masuk">Masuk</Link> atau{' '}
+            <Link to="/daftar">Daftar akun baru</Link> terlebih dahulu.
+          </p>
+        </div>
+      )}
 
       <form ref={refForm} onSubmit={kirim} noValidate>
         {jumlahSalah > 0 && (
@@ -168,18 +214,16 @@ export default function FormRencanaKunjungan({ jenis, destinasi }) {
         )}
 
         <button type="submit" className="tombol" disabled={mengirim}>
-          {mengirim ? 'Mengirim...' : 'Kirim rencana'}
+          {mengirim ? 'Menyimpan...' : 'Simpan rencana'}
         </button>
       </form>
     </section>
   )
 }
 
-// Satu kolom form: label, input, teks bantuan, dan pesan galat yang terhubung lewat aria
 function Kolom({ id, label, bantuan, galat, children }) {
   const idBantuan = bantuan ? `${id}-bantuan` : null
   const idGalat = galat ? `${id}-galat` : null
-  // Tambahkan atribut aksesibilitas ke input di dalamnya
   const input = cloneElement(children, {
     'aria-invalid': galat ? 'true' : 'false',
     'aria-describedby': [idBantuan, idGalat].filter(Boolean).join(' ') || undefined,

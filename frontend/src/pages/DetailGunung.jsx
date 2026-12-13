@@ -3,6 +3,7 @@ import useApi from '../hooks/useApi.js'
 import PesanGalat from '../components/PesanGalat.jsx'
 import SkeletonDetail from '../components/detail/SkeletonDetail.jsx'
 import InfoCuaca from '../components/detail/InfoCuaca.jsx'
+import FormRencanaKunjungan from '../components/detail/FormRencanaKunjungan.jsx'
 import '../assets/detail-destinasi.css'
 
 const img = (f) => import.meta.env.BASE_URL + 'img/' + f
@@ -112,6 +113,8 @@ export default function DetailGunung() {
             <li>Ikuti pengumuman petugas karena aktivitas gunung bisa berubah.</li>
           </ol>
         </section>
+
+        <FormRencanaKunjungan jenis="gunung" destinasi={g} />
 
         <footer className="kembali">
           <Link to="/gunung">Kembali ke daftar gunung</Link>

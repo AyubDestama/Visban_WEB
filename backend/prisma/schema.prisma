@@ -1,0 +1,78 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum JenisDestinasi {
+  gunung
+  pantai
+}
+
+model User {
+  id           Int                @id @default(autoincrement())
+  nama         String
+  email        String             @unique
+  passwordHash String
+  role         Role               @default(USER)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  rencana      RencanaKunjungan[]
+}
+
+model Gunung {
+  id         Int      @id @default(autoincrement())
+  nama       String   @unique
+  lokasi     String
+  ketinggian Int
+  jarak      Int
+  tingkat    String
+  lat        Float
+  lon        Float
+  deskripsi  String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Pantai {
+  id         Int      @id @default(autoincrement())
+  nama       String   @unique
+  lokasi     String
+  kabupaten  String
+  jarak      Int
+  keunggulan String
+  lat        Float
+  lon        Float
+  deskripsi  String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model RencanaKunjungan {
+  id          Int            @id @default(autoincrement())
+  jenis       JenisDestinasi
+  destinasiId Int
+  destinasi   String
+  nama        String
+  email       String
+  noHp        String
+  tanggal     String
+  jumlah      Int
+  catatan     String         @default("")
+  userId      Int
+  user        User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  @@index([userId])
+  @@index([jenis, destinasiId])
+}
+
